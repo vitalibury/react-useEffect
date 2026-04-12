@@ -11,10 +11,11 @@ const storedIds = JSON.parse(localStorage.getItem('selectedPlaces')) ?? [];
 const storedPlaces = storedIds.map(id => AVAILABLE_PLACES.find(place => place.id === id));
 
 function App() {
-  const modal = useRef();
   const selectedPlace = useRef();
   const [availablePlaces, setAvailablePlaces] = useState([]);
   const [pickedPlaces, setPickedPlaces] = useState(storedPlaces);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
   useEffect(() => {
     navigator.geolocation.getCurrentPosition((position) => {
     const sortedPlaces = sortPlacesByDistance(
@@ -27,12 +28,12 @@ function App() {
   }, []);
 
   function handleStartRemovePlace(id) {
-    modal.current.open();
+    setIsDialogOpen(true);
     selectedPlace.current = id;
   }
 
   function handleStopRemovePlace() {
-    modal.current.close();
+    setIsDialogOpen(false);
   }
 
   function handleSelectPlace(id) {
@@ -55,7 +56,7 @@ function App() {
     setPickedPlaces((prevPickedPlaces) =>
       prevPickedPlaces.filter((place) => place.id !== selectedPlace.current)
     );
-    modal.current.close();
+    setIsDialogOpen(false);
 
     const savedIds = JSON.parse(localStorage.getItem('selectedPlaces')) ?? [];
     localStorage.setItem(
@@ -66,7 +67,7 @@ function App() {
 
   return (
     <>
-      <Modal ref={modal}>
+      <Modal isOpen={isDialogOpen}>
         <DeleteConfirmation
           onCancel={handleStopRemovePlace}
           onConfirm={handleRemovePlace}
